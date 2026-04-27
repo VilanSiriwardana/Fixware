@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,11 +16,21 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $adminRole = Role::query()->firstOrCreate(
+            ['name' => 'ADMIN'],
+            ['description' => 'System administrator']
+        );
 
-        User::factory()->create([
+        Role::query()->firstOrCreate(
+            ['name' => 'STAFF'],
+            ['description' => 'Standard inventory operator']
+        );
+
+        User::query()->firstOrCreate(['email' => 'test@example.com'], [
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'password' => bcrypt('password'),
+            'role_id' => $adminRole->id,
+            'is_active' => true,
         ]);
     }
 }
