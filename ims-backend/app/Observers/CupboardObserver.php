@@ -25,4 +25,19 @@ class CupboardObserver
             ],
         );
     }
+
+    public function deleted(Cupboard $cupboard): void
+    {
+        $this->auditLogService->log(
+            action: AuditLogService::ACTION_CUPBOARD_DELETED,
+            entityType: AuditLogService::ENTITY_CUPBOARD,
+            entityId: $cupboard->id,
+            oldValue: [
+                'name' => $cupboard->name,
+                'location' => $cupboard->location,
+                'description' => $cupboard->description,
+            ],
+            newValue: null,
+        );
+    }
 }

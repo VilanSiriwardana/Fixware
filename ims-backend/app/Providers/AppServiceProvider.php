@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Cupboard;
+use App\Models\BorrowRecord;
 use App\Models\Item;
 use App\Models\Place;
 use App\Models\User;
+use App\Observers\BorrowRecordObserver;
 use App\Observers\CupboardObserver;
 use App\Observers\ItemObserver;
 use App\Observers\PlaceObserver;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Item::observe(app(ItemObserver::class));
+        BorrowRecord::observe(app(BorrowRecordObserver::class));
         User::observe(app(UserObserver::class));
         Place::observe(app(PlaceObserver::class));
         Cupboard::observe(app(CupboardObserver::class));

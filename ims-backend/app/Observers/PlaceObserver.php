@@ -26,4 +26,20 @@ class PlaceObserver
             ],
         );
     }
+
+    public function deleted(Place $place): void
+    {
+        $this->auditLogService->log(
+            action: AuditLogService::ACTION_PLACE_DELETED,
+            entityType: AuditLogService::ENTITY_PLACE,
+            entityId: $place->id,
+            oldValue: [
+                'cupboard_id' => $place->cupboard_id,
+                'name' => $place->name,
+                'code' => $place->code,
+                'description' => $place->description,
+            ],
+            newValue: null,
+        );
+    }
 }

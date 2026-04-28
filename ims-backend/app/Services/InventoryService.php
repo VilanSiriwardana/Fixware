@@ -74,21 +74,6 @@ class InventoryService
                 newValue: $newItemState,
             );
 
-            $this->auditLogService->log(
-                action: AuditLogService::ACTION_BORROW_CREATED,
-                entityType: AuditLogService::ENTITY_BORROW,
-                entityId: $borrowRecord->id,
-                oldValue: null,
-                newValue: [
-                    'item_id' => $borrowRecord->item_id,
-                    'quantity' => $borrowRecord->quantity,
-                    'status' => $borrowRecord->status,
-                    'borrowed_at' => optional($borrowRecord->borrowed_at)->toISOString(),
-                    'expected_return_at' => optional($borrowRecord->expected_return_at)->toISOString(),
-                    'created_by' => $borrowRecord->created_by,
-                ],
-            );
-
             return $borrowRecord;
         });
     }
@@ -104,12 +89,6 @@ class InventoryService
                 ->whereKey($borrowId)
                 ->lockForUpdate()
                 ->firstOrFail();
-
-            $oldBorrowState = [
-                'status' => $borrowRecord->status,
-                'returned_at' => optional($borrowRecord->returned_at)->toISOString(),
-                'quantity' => $borrowRecord->quantity,
-            ];
 
             if ($borrowRecord->returned_at !== null || $borrowRecord->status === BorrowRecord::STATUS_RETURNED) {
                 throw new InventoryOperationException('Item has already been returned.');
@@ -141,26 +120,12 @@ class InventoryService
                 'status' => $item->status,
             ];
 
-            $newBorrowState = [
-                'status' => $borrowRecord->status,
-                'returned_at' => optional($borrowRecord->returned_at)->toISOString(),
-                'quantity' => $borrowRecord->quantity,
-            ];
-
             $this->auditLogService->log(
                 action: AuditLogService::ACTION_ITEM_RETURNED,
                 entityType: AuditLogService::ENTITY_ITEM,
                 entityId: $item->id,
                 oldValue: $oldItemState,
                 newValue: $newItemState,
-            );
-
-            $this->auditLogService->log(
-                action: AuditLogService::ACTION_BORROW_UPDATED,
-                entityType: AuditLogService::ENTITY_BORROW,
-                entityId: $borrowRecord->id,
-                oldValue: $oldBorrowState,
-                newValue: $newBorrowState,
             );
 
             return $borrowRecord->refresh();

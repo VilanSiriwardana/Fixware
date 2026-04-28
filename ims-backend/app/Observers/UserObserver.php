@@ -47,4 +47,22 @@ class UserObserver
             ],
         );
     }
+
+    public function deleted(User $user): void
+    {
+        $this->auditLogService->log(
+            action: AuditLogService::ACTION_USER_DELETED,
+            entityType: AuditLogService::ENTITY_USER,
+            entityId: $user->id,
+            oldValue: [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role_id' => $user->role_id,
+                'is_active' => $user->is_active,
+                'created_by' => $user->created_by,
+                'last_login_at' => optional($user->last_login_at)->toISOString(),
+            ],
+            newValue: null,
+        );
+    }
 }
